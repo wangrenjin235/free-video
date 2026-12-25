@@ -7,6 +7,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
     <meta name="referrer" content="no-referrer">
     <title>星影院 · 全网影视解析播放器</title>
     <link rel="icon" type="image/svg+xml" href="./assets/icon.svg">
@@ -22,7 +23,8 @@
                 <span class="brand-name">星影院</span>
             </div>
 
-            <nav class="nav-tabs dimmable" role="tablist">
+            <!-- 桌面端顶部主导航 -->
+            <nav class="nav-tabs desktop-nav dimmable" role="tablist">
                 <button class="nav-tab active" type="button" data-view="discover" role="tab">🎬 影视库</button>
                 <button class="nav-tab" type="button" data-view="parse" role="tab">🔗 链接解析</button>
                 <button class="nav-tab" type="button" data-view="library" role="tab">❤️ 我的追剧</button>
@@ -35,22 +37,27 @@
     </header>
 
     <div class="app-shell">
-        <!-- 全能搜片 + 链接直播输入栏 -->
+        <!-- 全能搜片 + 链接直播输入栏（手机端紧凑单行） -->
         <section class="omni-search-wrap dimmable">
             <div class="omni-bar">
                 <span class="omni-badge" id="omniBadge"></span>
                 <input
-                    type="text"
+                    type="search"
                     class="omni-input"
                     id="omniInput"
                     autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="off"
                     spellcheck="false"
-                    placeholder="搜电影、剧集、动漫，或直接粘贴任意视频链接 / .m3u8..."
+                    enterkeyhint="search"
+                    placeholder="搜电影/剧集，或粘贴视频链接..."
                 >
-                <button class="clear-btn" id="clearOmniBtn" type="button" title="清空">×</button>
+                <button class="clear-btn" id="clearOmniBtn" type="button" aria-label="清空输入" title="清空">×</button>
                 <div class="omni-actions">
-                    <button class="btn-ghost" id="pasteBtn" type="button" title="从剪贴板粘贴">📋 粘贴</button>
-                    <button class="btn-primary" id="omniSubmitBtn" type="button">🔍 搜索影视</button>
+                    <button class="btn-ghost" id="pasteBtn" type="button" title="从剪贴板粘贴">
+                        <span class="btn-icon">📋</span><span class="btn-label">粘贴</span>
+                    </button>
+                    <button class="btn-primary" id="omniSubmitBtn" type="button">🔍 搜索</button>
                 </div>
             </div>
             <div class="hot-tags-row" id="hotTagsRow"></div>
@@ -58,11 +65,11 @@
 
         <!-- 非边缘环境运行时的温和提示 -->
         <div class="edge-notice dimmable" id="edgeNotice">
-            <span>当前以纯静态文件方式打开，站内搜片需部署到 Cloudflare Pages 或本地运行 <code>node dev-server.js</code>。</span>
+            <span>当前以纯静态文件方式打开，站内搜片需在 Cloudflare Pages 或本地 <code>node dev-server.js</code> 下使用。</span>
             <button class="mini-btn" id="edgeNoticeSwitchBtn" type="button">使用链接解析</button>
         </div>
 
-        <!-- 沉浸式播放舞台（点击海报或播放链接时展开） -->
+        <!-- 沉浸式播放舞台（点击海报或播放链接时展开；手机端全宽贴边） -->
         <section class="theater-section" id="theaterSection">
             <div class="theater-grid" id="theaterGrid">
                 <div class="player-card">
@@ -93,6 +100,10 @@
                             controls
                             playsinline
                             webkit-playsinline
+                            x5-playsinline
+                            x5-video-player-type="h5"
+                            x5-video-player-fullscreen="true"
+                            controlslist="nodownload"
                             preload="auto"
                             style="display: none;"
                         ></video>
@@ -111,10 +122,10 @@
                         <!-- 原生 HLS 控制条：倍速 / 连播 / 画中画 / 备用切线 -->
                         <div class="hls-toolbar" id="hlsToolbar">
                             <div class="speed-group" id="speedGroup"></div>
-                            <div class="dock-btns">
-                                <button class="ctrl-btn" id="autoNextBtn" type="button">🔁 自动连播：开</button>
+                            <div class="dock-btns hls-actions">
+                                <button class="ctrl-btn" id="autoNextBtn" type="button">🔁 连播：开</button>
                                 <button class="ctrl-btn" id="pipBtn" type="button">🖼️ 画中画</button>
-                                <button class="ctrl-btn" id="fallbackEngineBtn" type="button" title="播放卡顿时切换原生/备用播放器">🔀 切播放器</button>
+                                <button class="ctrl-btn" id="fallbackEngineBtn" type="button" title="播放卡顿时切换原生/备用播放器">🔀 切内核</button>
                             </div>
                         </div>
 
@@ -132,8 +143,8 @@
                                 <span class="status-dot"></span>
                                 <div class="status-text" id="statusText">准备就绪</div>
                             </div>
-                            <div class="dock-btns">
-                                <button class="ctrl-btn accent hidden" id="findVodBtn" type="button">✨ 搜无广告源</button>
+                            <div class="dock-btns footer-actions">
+                                <button class="ctrl-btn accent hidden" id="findVodBtn" type="button">✨ 无广告源</button>
                                 <button class="ctrl-btn hidden" id="prevEpBtn" type="button">⏮️ 上一集</button>
                                 <button class="ctrl-btn accent hidden" id="nextEpBtn" type="button">⏭️ 下一集</button>
                                 <button class="ctrl-btn accent hidden" id="nextLineBtn" type="button">⏭️ 换一条</button>
@@ -153,7 +164,7 @@
                             <div class="vod-meta-tags" id="vodMetaTags"></div>
                         </div>
                     </div>
-                    <div class="vod-blurb" id="vodBlurb"></div>
+                    <div class="vod-blurb" id="vodBlurb" title="点击展开或收起简介"></div>
                     <div class="ep-source-tabs" id="epSourceTabs"></div>
                     <div class="ep-head">
                         <span class="ep-title" id="epCountLabel">选集</span>
@@ -161,6 +172,7 @@
                             <button class="mini-btn" id="epOrderBtn" type="button">正序 ↑</button>
                         </div>
                     </div>
+                    <div class="ep-range-tabs" id="epRangeTabs"></div>
                     <div class="ep-grid" id="epGrid"></div>
                 </aside>
             </div>
@@ -178,15 +190,20 @@
             </div>
             <div class="poster-grid" id="posterGrid"></div>
             <div class="load-more-wrap" id="loadMoreWrap" style="display: none;">
-                <button class="btn-ghost" id="loadMoreBtn" type="button">加载更多影片</button>
+                <button class="btn-ghost load-more-btn" id="loadMoreBtn" type="button">加载更多影片</button>
             </div>
         </main>
 
         <!-- 视图 2：外部平台链接解析 -->
         <section class="view-pane dimmable" id="viewParse">
             <div class="parse-hero">
-                <h2>🔗 主流视频平台链接解析</h2>
-                <p>在下方任意视频平台找到想看的影片，复制页面链接或手机 App 分享文案，粘贴到顶部输入框即可一键高清解析（支持短链自动还原与片名识别）。</p>
+                <div class="parse-hero-head">
+                    <div>
+                        <h2>🔗 主流视频平台链接解析</h2>
+                        <p>复制任意视频 App 分享文案或网页链接，点下方按钮一键解析播放，自动还原短链与识别片名。</p>
+                    </div>
+                    <button class="btn-primary parse-quick-paste" id="parseQuickPasteBtn" type="button">📋 一键粘贴链接播放</button>
+                </div>
                 <div class="platform-grid" id="platformGrid"></div>
             </div>
         </section>
@@ -199,7 +216,7 @@
                         <div class="section-title">追剧收藏</div>
                         <span class="section-sub">点击海报继续观看</span>
                     </div>
-                    <div class="poster-grid" id="favoritesGrid" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+                    <div class="poster-grid compact-grid" id="favoritesGrid"></div>
                 </div>
 
                 <div class="panel-card">
@@ -213,9 +230,26 @@
         </section>
 
         <footer class="dimmable">
-            💡 原生播放支持快捷键：空格暂停 · ←/→ 快进退10秒 · F 全屏 · N 下一集 · Esc 退关灯 ｜ 仅供个人学习交流，请支持正版影视
+            <span class="desktop-shortcuts">💡 快捷键：空格暂停 · ←/→ 快进退10秒 · F 全屏 · N 下一集 · Esc 退关灯 ｜ </span>
+            <span>仅供个人学习交流，请支持正版影视</span>
         </footer>
     </div>
+
+    <!-- 手机端原生质感固定底部导航栏 -->
+    <nav class="mobile-tabbar dimmable" role="tablist" aria-label="主导航">
+        <button class="mobile-tab active" type="button" data-view="discover" role="tab">
+            <span class="mobile-tab-icon">🎬</span>
+            <span class="mobile-tab-text">影视库</span>
+        </button>
+        <button class="mobile-tab" type="button" data-view="parse" role="tab">
+            <span class="mobile-tab-icon">🔗</span>
+            <span class="mobile-tab-text">链接解析</span>
+        </button>
+        <button class="mobile-tab" type="button" data-view="library" role="tab">
+            <span class="mobile-tab-icon">❤️</span>
+            <span class="mobile-tab-text">我的追剧</span>
+        </button>
+    </nav>
 
     <div class="toast" id="toast"></div>
 

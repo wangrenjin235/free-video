@@ -31,7 +31,7 @@ const $ = id => document.getElementById(id);
 
 const els = {
     brandHome: $("brandHome"),
-    navTabs: document.querySelectorAll(".nav-tab"),
+    navTabs: document.querySelectorAll(".nav-tab, .mobile-tab"),
     cinemaBtn: $("cinemaBtn"),
     omniInput: $("omniInput"),
     omniBadge: $("omniBadge"),
@@ -82,6 +82,7 @@ const els = {
     epCountLabel: $("epCountLabel"),
     epOrderBtn: $("epOrderBtn"),
     epSourceTabs: $("epSourceTabs"),
+    epRangeTabs: $("epRangeTabs"),
     epGrid: $("epGrid"),
 
     // 三大视图
@@ -96,6 +97,7 @@ const els = {
     loadMoreWrap: $("loadMoreWrap"),
     loadMoreBtn: $("loadMoreBtn"),
 
+    parseQuickPasteBtn: $("parseQuickPasteBtn"),
     platformGrid: $("platformGrid"),
     favoritesGrid: $("favoritesGrid"),
     historyList: $("historyList"),
@@ -122,10 +124,13 @@ const state = {
     sourceIndex: 0,
     episodeIndex: 0,
     epDescending: false,
+    epRangeIndex: 0,
     currentUrl: "",
     currentTitle: "",
     currentRawM3u8: ""
 };
+
+const EP_PAGE_SIZE = 30;
 
 let toastTimer = null;
 
@@ -197,12 +202,16 @@ function getCurrentEpisode() {
 
 /* ========== 视图与基础渲染 ========== */
 function switchView(viewName) {
+    const alreadyActive = state.view === viewName;
     state.view = viewName;
     els.navTabs.forEach(btn => btn.classList.toggle("active", btn.dataset.view === viewName));
     els.viewDiscover.classList.toggle("active", viewName === "discover");
     els.viewParse.classList.toggle("active", viewName === "parse");
     els.viewLibrary.classList.toggle("active", viewName === "library");
     if (viewName === "library") renderLibrary();
+    if (alreadyActive) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 }
 
 function renderHotTags() {
@@ -324,8 +333,15 @@ function renderSpeedButtons() {
 }
 
 function renderAutoNextBtn() {
-    els.autoNextBtn.textContent = player.autoNext ? "🔁 自动连播：开" : "🔁 自动连播：关";
+    els.autoNextBtn.textContent = player.autoNext ? "🔁 连播：开" : "🔁 连播：关";
     els.autoNextBtn.classList.toggle("accent", player.autoNext);
+}
+
+function initMobileCapabilities() {
+    // 在不支持标准 PiP 的手机浏览器（如 iOS Safari / 微信）隐藏画中画按钮，让剩余按钮更宽大好点
+    if (!document.pictureInPictureEnabled) {
+        els.pipBtn.classList.add("hidden");
+    }
 }
 
 /* ========== 海报墙与搜片 ========== */
@@ -571,11 +587,39 @@ function renderVodSidebar() {
     els.epCountLabel.textContent = `选集（共 ${eps.length} 集）`;
     els.epOrderBtn.textContent = state.epDescending ? "倒序 ↓" : "正序 ↑";
 
-    els.epGrid.innerHTML = "";
-    const indices = eps.map((_, i) => i);
-    if (state.epDescending) indices.reverse();
+    const ordered = eps.map((_, i) => i);
+    if (state.epDescending) ordered.reverse();
 
-    indices.forEach(idx => {
+    // 超过 30 集自动分组展示区间标签（手机端避免长列表或嵌套滚动卡顿）
+    const totalRanges = Math.ceil(ordered.length / EP_PAGE_SIZE);
+    els.epRangeTabs.innerHTML = "";
+    let visibleIndices = ordered;
+
+    if (totalRanges > 1) {
+        state.epRangeIndex = Math.min(Math.max(0, state.epRangeIndex), totalRanges - 1);
+        for (let r = 0; r < totalRanges; r++) {
+            const start = r * EP_PAGE_SIZE;
+            const end = Math.min(ordered.length, start + EP_PAGE_SIZE);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = `ep-range-btn ${r === state.epRangeIndex ? "active" : ""}`;
+            const firstIdx = ordered[start] + 1;
+            const lastIdx = ordered[end - 1] + 1;
+            btn.textContent = `${firstIdx}-${lastIdx}`;
+            btn.addEventListener("click", () => {
+                state.epRangeIndex = r;
+                renderVodSidebar();
+            });
+            els.epRangeTabs.appendChild(btn);
+        }
+        const sliceStart = state.epRangeIndex * EP_PAGE_SIZE;
+        visibleIndices = ordered.slice(sliceStart, sliceStart + EP_PAGE_SIZE);
+    } else {
+        state.epRangeIndex = 0;
+    }
+
+    els.epGrid.innerHTML = "";
+    visibleIndices.forEach(idx => {
         const ep = eps[idx];
         const btn = document.createElement("button");
         btn.type = "button";
@@ -614,6 +658,10 @@ function playVodEpisode(epIdx) {
     els.prevEpBtn.classList.toggle("hidden", epIdx <= 0);
     els.nextEpBtn.classList.toggle("hidden", epIdx >= eps.length - 1);
     els.statusText.textContent = `正在播放：${vod.name}（${ep.name}）`;
+
+    // 自动切换到当前集所在的选集分组
+    const posInOrder = state.epDescending ? (eps.length - 1 - epIdx) : epIdx;
+    state.epRangeIndex = Math.floor(posInOrder / EP_PAGE_SIZE);
 
     renderVodSidebar();
     const activeEpBtn = els.epGrid.querySelector(".ep-btn.active");
@@ -863,10 +911,10 @@ function updateOmniUI() {
         els.omniBadge.textContent = info.name;
         els.omniBadge.style.background = info.color;
         els.omniBadge.classList.add("visible");
-        els.omniSubmitBtn.textContent = "▶ 立即播放";
+        els.omniSubmitBtn.textContent = "▶ 播放";
     } else {
         els.omniBadge.classList.remove("visible");
-        els.omniSubmitBtn.textContent = "🔍 搜索影视";
+        els.omniSubmitBtn.textContent = "🔍 搜索";
     }
 }
 
@@ -877,6 +925,7 @@ function submitOmniInput() {
         els.omniInput.focus();
         return;
     }
+    if (isMobile) els.omniInput.blur();
     const { url, title } = parseShareInput(raw);
     if (url) {
         const finalTitle = title || state.pendingShareTitle || "";
@@ -971,7 +1020,12 @@ els.clearOmniBtn.addEventListener("click", () => {
 });
 
 els.pasteBtn.addEventListener("click", handlePasteClick);
+els.parseQuickPasteBtn?.addEventListener("click", handlePasteClick);
 els.omniSubmitBtn.addEventListener("click", submitOmniInput);
+
+els.vodBlurb.addEventListener("click", () => {
+    els.vodBlurb.classList.toggle("expanded");
+});
 
 els.edgeNoticeSwitchBtn.addEventListener("click", () => switchView("parse"));
 
@@ -1036,6 +1090,11 @@ els.fallbackEngineBtn.addEventListener("click", () => {
 
 els.epOrderBtn.addEventListener("click", () => {
     state.epDescending = !state.epDescending;
+    const eps = getCurrentEpisodes();
+    if (eps.length) {
+        const pos = state.epDescending ? (eps.length - 1 - state.episodeIndex) : state.episodeIndex;
+        state.epRangeIndex = Math.floor(pos / EP_PAGE_SIZE);
+    }
     renderVodSidebar();
 });
 
@@ -1141,5 +1200,6 @@ renderParseLines();
 renderPlatforms();
 renderSpeedButtons();
 renderAutoNextBtn();
+initMobileCapabilities();
 loadFeed(1, false);
 initFromUrlParams();
