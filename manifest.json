@@ -1,11 +1,11 @@
 {
-  "name": "星影院 · 全网影视解析播放器",
+  "name": "星影院 · 私人云端放映厅",
   "short_name": "星影院",
-  "description": "站内高清搜片、选集连播、全网视频链接解析与云端私人影院",
+  "description": "站内高清搜片、选集连播、全网视频链接解析与私人云端放映厅",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#090d16",
-  "theme_color": "#090d16",
+  "background_color": "#0A0A0C",
+  "theme_color": "#0A0A0C",
   "orientation": "any",
   "icons": [
     {

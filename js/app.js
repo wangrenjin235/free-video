@@ -33,6 +33,7 @@ const els = {
     brandHome: $("brandHome"),
     navTabs: document.querySelectorAll(".nav-tab, .mobile-tab"),
     cinemaBtn: $("cinemaBtn"),
+    cinemaBtnText: $("cinemaBtnText"),
     omniInput: $("omniInput"),
     omniBadge: $("omniBadge"),
     clearOmniBtn: $("clearOmniBtn"),
@@ -41,6 +42,17 @@ const els = {
     hotTagsRow: $("hotTagsRow"),
     edgeNotice: $("edgeNotice"),
     edgeNoticeSwitchBtn: $("edgeNoticeSwitchBtn"),
+
+    // 焦点银幕
+    spotlight: $("spotlight"),
+    spotlightBackdrop: $("spotlightBackdrop"),
+    spotlightMeta: $("spotlightMeta"),
+    spotlightTitle: $("spotlightTitle"),
+    spotlightDesc: $("spotlightDesc"),
+    spotlightPlayBtn: $("spotlightPlayBtn"),
+    spotlightFavBtn: $("spotlightFavBtn"),
+    spotlightNextBtn: $("spotlightNextBtn"),
+    spotlightPoster: $("spotlightPoster"),
 
     // 播放舞台
     theaterSection: $("theaterSection"),
@@ -115,10 +127,12 @@ const state = {
     feedLoading: false,
     searchMode: false,
     searchKeyword: "",
+    spotlightPool: [],
+    spotlightIndex: 0,
+    spotlightDetailCache: new Map(),
     parserIndex: Math.min(Math.max(0, prefs.parserIndex), PARSE_SOURCES.length - 1),
     pendingShareTitle: "",
 
-    // 当前播放上下文
     playType: "none", // "vod" | "m3u8" | "url" | "none"
     currentVod: null,
     sourceIndex: 0,
@@ -131,7 +145,6 @@ const state = {
 };
 
 const EP_PAGE_SIZE = 30;
-
 let toastTimer = null;
 
 function showToast(msg) {
@@ -173,15 +186,15 @@ const player = new CinemaPlayer(
             if (state.playType === "vod") {
                 const eps = getCurrentEpisodes();
                 if (state.episodeIndex + 1 < eps.length) {
-                    showToast(`即将连播：${eps[state.episodeIndex + 1].name}`);
+                    showToast(`即将连播 ${eps[state.episodeIndex + 1].name}`);
                     playVodEpisode(state.episodeIndex + 1);
                 }
             }
         },
         onHlsFallback() {
-            els.engineBadge.textContent = "备用引擎";
+            els.engineBadge.textContent = "备用播放器";
             els.engineBadge.classList.add("iframe");
-            showToast("主引擎流受限，已自动切至备用播放器");
+            showToast("主线路受限，已自动切换至备用播放器");
         }
     }
 );
@@ -204,7 +217,11 @@ function getCurrentEpisode() {
 function switchView(viewName) {
     const alreadyActive = state.view === viewName;
     state.view = viewName;
-    els.navTabs.forEach(btn => btn.classList.toggle("active", btn.dataset.view === viewName));
+    els.navTabs.forEach(btn => {
+        const active = btn.dataset.view === viewName;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", String(active));
+    });
     els.viewDiscover.classList.toggle("active", viewName === "discover");
     els.viewParse.classList.toggle("active", viewName === "parse");
     els.viewLibrary.classList.toggle("active", viewName === "library");
@@ -215,7 +232,7 @@ function switchView(viewName) {
 }
 
 function renderHotTags() {
-    els.hotTagsRow.innerHTML = `<span class="hot-tags-label">热门搜片：</span>`;
+    els.hotTagsRow.innerHTML = `<span class="hot-tags-label">常搜</span>`;
     HOT_KEYWORDS.forEach(kw => {
         const btn = document.createElement("button");
         btn.type = "button";
@@ -236,6 +253,8 @@ function renderChannels() {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `channel-chip ${ch.id === state.channelId && !state.searchMode ? "active" : ""}`;
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", String(ch.id === state.channelId && !state.searchMode));
         btn.textContent = ch.name;
         btn.addEventListener("click", () => {
             state.channelId = ch.id;
@@ -255,7 +274,6 @@ function renderParseLines() {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `line-pill ${idx === state.parserIndex ? "active" : ""}`;
-        btn.innerHTML = "";
         const label = document.createElement("span");
         label.textContent = src.name;
         btn.appendChild(label);
@@ -326,25 +344,76 @@ function renderSpeedButtons() {
             player.setPlaybackRate(r);
             updatePrefs({ playbackRate: r });
             renderSpeedButtons();
-            showToast(`播放倍速：${r}x`);
+            showToast(`播放倍速 ${r}x`);
         });
         els.speedGroup.appendChild(btn);
     });
 }
 
 function renderAutoNextBtn() {
-    els.autoNextBtn.textContent = player.autoNext ? "🔁 连播：开" : "🔁 连播：关";
+    els.autoNextBtn.textContent = player.autoNext ? "自动连播：开" : "自动连播：关";
     els.autoNextBtn.classList.toggle("accent", player.autoNext);
 }
 
 function initMobileCapabilities() {
-    // 在不支持标准 PiP 的手机浏览器（如 iOS Safari / 微信）隐藏画中画按钮，让剩余按钮更宽大好点
     if (!document.pictureInPictureEnabled) {
         els.pipBtn.classList.add("hidden");
     }
 }
 
-/* ========== 海报墙与搜片 ========== */
+/* ========== 焦点银幕（今夜放映） ========== */
+function updateSpotlightVisibility() {
+    const shouldShow = !state.searchMode && state.playType === "none" && state.spotlightPool.length > 0;
+    els.spotlight.style.display = shouldShow ? "grid" : "none";
+}
+
+function renderSpotlightItem() {
+    if (!state.spotlightPool.length) {
+        els.spotlight.style.display = "none";
+        return;
+    }
+    const item = state.spotlightPool[state.spotlightIndex % state.spotlightPool.length];
+    els.spotlightTitle.textContent = item.name;
+    els.spotlightPoster.src = item.pic || "";
+    els.spotlightBackdrop.src = item.pic || "";
+
+    els.spotlightMeta.innerHTML = "";
+    const lead = document.createElement("strong");
+    lead.textContent = "今日推荐";
+    els.spotlightMeta.appendChild(lead);
+
+    [item.type, item.year, item.area, item.remarks, item.score && Number(item.score) > 0 ? `${item.score} 分` : ""]
+        .filter(Boolean)
+        .forEach(label => {
+            const s = document.createElement("span");
+            s.textContent = label;
+            els.spotlightMeta.appendChild(s);
+        });
+
+    const cached = state.spotlightDetailCache.get(item.id);
+    els.spotlightDesc.textContent = cached || "点击开始播放即可直连高清画质，支持倍速与断点续播。";
+
+    const faved = isFavorite(item.id);
+    els.spotlightFavBtn.textContent = faved ? "已在片单" : "加入片单";
+
+    updateSpotlightVisibility();
+
+    // 静默补全焦点影片的一句话简介
+    if (!cached && state.edgeAvailable) {
+        fetchVodDetail(item.id).then(res => {
+            const blurb = res.data && res.data.blurb;
+            if (blurb) {
+                state.spotlightDetailCache.set(item.id, blurb);
+                const cur = state.spotlightPool[state.spotlightIndex % state.spotlightPool.length];
+                if (cur && cur.id === item.id) {
+                    els.spotlightDesc.textContent = blurb;
+                }
+            }
+        }).catch(() => {});
+    }
+}
+
+/* ========== 海报画廊与搜片 ========== */
 function renderSkeletons(count = 12) {
     els.posterGrid.innerHTML = "";
     for (let i = 0; i < count; i++) {
@@ -356,8 +425,9 @@ function renderSkeletons(count = 12) {
 }
 
 function createPosterCard(item) {
-    const card = document.createElement("div");
+    const card = document.createElement("article");
     card.className = "poster-card";
+    card.tabIndex = 0;
 
     const thumb = document.createElement("div");
     thumb.className = "poster-thumb";
@@ -386,7 +456,7 @@ function createPosterCard(item) {
     if (item.score && Number(item.score) > 0) {
         const topTag = document.createElement("span");
         topTag.className = "poster-tag-top";
-        topTag.textContent = `★ ${item.score}`;
+        topTag.textContent = `${item.score}`;
         thumb.appendChild(topTag);
     } else if (item.year) {
         const topTag = document.createElement("span");
@@ -404,7 +474,7 @@ function createPosterCard(item) {
 
     const mask = document.createElement("div");
     mask.className = "poster-play-mask";
-    mask.innerHTML = `<div class="poster-play-circle">▶</div>`;
+    mask.innerHTML = `<div class="poster-play-circle"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7 5.2v13.6c0 1 .9 1.6 1.8 1.1l11-6.8c.8-.5.8-1.7 0-2.2l-11-6.8C7.9 3.6 7 4.2 7 5.2z"/></svg></div>`;
     thumb.appendChild(mask);
 
     const info = document.createElement("div");
@@ -417,14 +487,21 @@ function createPosterCard(item) {
 
     const sub = document.createElement("div");
     sub.className = "poster-sub";
-    sub.textContent = [item.type, item.year, item.area].filter(Boolean).join(" · ") || "点击立即观看";
+    sub.textContent = [item.type, item.year, item.area].filter(Boolean).join("  ") || "点击放映";
 
     info.appendChild(title);
     info.appendChild(sub);
     card.appendChild(thumb);
     card.appendChild(info);
 
-    card.addEventListener("click", () => openVod(item.id));
+    const launch = () => openVod(item.id);
+    card.addEventListener("click", launch);
+    card.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            launch();
+        }
+    });
     return card;
 }
 
@@ -433,10 +510,10 @@ async function loadFeed(page = 1, append = false) {
     state.feedLoading = true;
     const ch = CHANNELS.find(c => c.id === state.channelId) || CHANNELS[0];
     els.discoverTitle.textContent = ch.name;
-    els.discoverSub.textContent = "点击海报直接站内高清播放";
+    els.discoverSub.textContent = "点击海报直接放映";
     if (!append) renderSkeletons(12);
     els.loadMoreBtn.disabled = true;
-    els.loadMoreBtn.textContent = "加载中...";
+    els.loadMoreBtn.textContent = "加载中";
 
     try {
         const res = await fetchFeed(state.channelId, page);
@@ -445,10 +522,22 @@ async function loadFeed(page = 1, append = false) {
         state.feedPage = res.page || page;
         state.feedPageCount = res.pagecount || 1;
 
-        if (!append) els.posterGrid.innerHTML = "";
+        if (!append) {
+            els.posterGrid.innerHTML = "";
+            const withPosters = (res.list || []).filter(item => item.pic);
+            if (withPosters.length) {
+                state.spotlightPool = withPosters.slice(0, 6);
+                state.spotlightIndex = 0;
+                renderSpotlightItem();
+            } else {
+                state.spotlightPool = [];
+                updateSpotlightVisibility();
+            }
+        }
+
         if (!res.list || !res.list.length) {
             if (!append) {
-                els.posterGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">当前频道暂无影片，试试切换其他频道</div>`;
+                els.posterGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">当前频道暂无影片，可切换其他频道浏览。</div>`;
             }
         } else {
             res.list.forEach(item => els.posterGrid.appendChild(createPosterCard(item)));
@@ -460,11 +549,12 @@ async function loadFeed(page = 1, append = false) {
         if (err.message === "EDGE_UNAVAILABLE") {
             state.edgeAvailable = false;
             els.edgeNotice.classList.add("visible");
-            els.posterGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">站内影视库需要部署到 Cloudflare Pages 或运行本地服务 <code>node dev-server.js</code> 开启；您现在依然可以直接粘贴任意视频链接或 M3U8 地址观看。</div>`;
+            els.spotlight.style.display = "none";
+            els.posterGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">站内影视库需在 Cloudflare Pages 线上环境加载；您现在仍可前往「链接播放」粘贴任意视频链接观看。</div>`;
             els.loadMoreWrap.style.display = "none";
         } else {
             if (!append) {
-                els.posterGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">加载失败：${err.message}</div>`;
+                els.posterGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">影片列表未能加载（${err.message}），请刷新重试。</div>`;
             }
             showToast(err.message);
         }
@@ -481,10 +571,11 @@ async function handleSearch(keyword) {
     switchView("discover");
     state.searchMode = true;
     state.searchKeyword = wd;
+    updateSpotlightVisibility();
     renderChannels();
     els.backFeedBtn.style.display = "inline-flex";
-    els.discoverTitle.textContent = `「${wd}」搜索结果`;
-    els.discoverSub.textContent = "正在检索全站高清资源...";
+    els.discoverTitle.textContent = `「${wd}」`;
+    els.discoverSub.textContent = "正在检索片源";
     els.loadMoreWrap.style.display = "none";
     renderSkeletons(8);
 
@@ -492,31 +583,31 @@ async function handleSearch(keyword) {
         const res = await searchVod(wd);
         els.posterGrid.innerHTML = "";
         if (!res.list || !res.list.length) {
-            els.discoverSub.textContent = "未找到匹配资源";
-            els.posterGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">站内未搜到「${wd}」，可切换到「🔗 链接解析」前往各大视频平台复制链接观看</div>`;
+            els.discoverSub.textContent = "暂无匹配影片";
+            els.posterGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">未找到「${wd}」，可以换个关键词，或前往「链接播放」粘贴平台链接观看。</div>`;
             return;
         }
-        els.discoverSub.textContent = `找到 ${res.list.length} 部相关影片`;
+        els.discoverSub.textContent = `找到 ${res.list.length} 部影片`;
         res.list.forEach(item => els.posterGrid.appendChild(createPosterCard(item)));
     } catch (err) {
         if (err.message === "EDGE_UNAVAILABLE") {
             els.edgeNotice.classList.add("visible");
-            els.posterGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">站内搜索依赖 Cloudflare Pages 边缘接口，部署后即可直接使用；本地请运行 <code>node dev-server.js</code>。</div>`;
+            els.posterGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">站内检索需在 Cloudflare Pages 线上环境使用。</div>`;
         } else {
-            els.posterGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">搜索失败：${err.message}</div>`;
+            els.posterGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">检索失败（${err.message}），请稍后重试。</div>`;
             showToast(err.message);
         }
     }
 }
 
-/* ========== 站内影视详情与选集播放 ========== */
+/* ========== 站内影片放映与选集 ========== */
 async function openVod(vodId, preferredEpIndex = null) {
     els.theaterSection.classList.add("active");
     els.theaterGrid.classList.add("has-sidebar");
     els.episodePanel.classList.add("active");
     els.hlsToolbar.classList.add("active");
     els.lineBar.classList.remove("active");
-    player.showLoading("正在获取影片信息与选集...");
+    player.showLoading("正在读取影片与选集");
     window.scrollTo({ top: 0, behavior: "smooth" });
 
     try {
@@ -529,8 +620,8 @@ async function openVod(vodId, preferredEpIndex = null) {
         state.playType = "vod";
         state.currentVod = vod;
         state.sourceIndex = 0;
+        updateSpotlightVisibility();
 
-        // 优先使用指定集数，否则自动恢复历史观看集数
         let targetEp = 0;
         if (Number.isInteger(preferredEpIndex) && preferredEpIndex >= 0) {
             targetEp = preferredEpIndex;
@@ -559,12 +650,11 @@ function renderVodSidebar() {
     els.vodMiniPoster.src = vod.pic || "";
     els.vodMiniPoster.style.display = vod.pic ? "block" : "none";
     els.vodMetaTitle.textContent = vod.name;
-    els.vodMetaTags.textContent = [vod.type, vod.year, vod.area, vod.remarks, vod.score ? `评分 ${vod.score}` : ""].filter(Boolean).join(" · ");
-    els.vodBlurb.textContent = vod.blurb || "暂无剧情简介";
+    els.vodMetaTags.textContent = [vod.type, vod.year, vod.area, vod.remarks, vod.score && Number(vod.score) > 0 ? `${vod.score} 分` : ""].filter(Boolean).join("  ");
+    els.vodBlurb.textContent = vod.blurb || "暂无剧情简介。";
 
     updateFavBtnUI();
 
-    // 播放源切换标签
     els.epSourceTabs.innerHTML = "";
     if (vod.sources.length > 1) {
         vod.sources.forEach((src, idx) => {
@@ -585,12 +675,11 @@ function renderVodSidebar() {
 
     const eps = getCurrentEpisodes();
     els.epCountLabel.textContent = `选集（共 ${eps.length} 集）`;
-    els.epOrderBtn.textContent = state.epDescending ? "倒序 ↓" : "正序 ↑";
+    els.epOrderBtn.textContent = state.epDescending ? "倒序" : "正序";
 
     const ordered = eps.map((_, i) => i);
     if (state.epDescending) ordered.reverse();
 
-    // 超过 30 集自动分组展示区间标签（手机端避免长列表或嵌套滚动卡顿）
     const totalRanges = Math.ceil(ordered.length / EP_PAGE_SIZE);
     els.epRangeTabs.innerHTML = "";
     let visibleIndices = ordered;
@@ -603,9 +692,7 @@ function renderVodSidebar() {
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = `ep-range-btn ${r === state.epRangeIndex ? "active" : ""}`;
-            const firstIdx = ordered[start] + 1;
-            const lastIdx = ordered[end - 1] + 1;
-            btn.textContent = `${firstIdx}-${lastIdx}`;
+            btn.textContent = `${ordered[start] + 1}-${ordered[end - 1] + 1}`;
             btn.addEventListener("click", () => {
                 state.epRangeIndex = r;
                 renderVodSidebar();
@@ -640,7 +727,7 @@ function playVodEpisode(epIdx) {
     const vod = state.currentVod;
     state.currentRawM3u8 = ep.url;
     state.currentUrl = ep.url;
-    state.currentTitle = `${vod.name} · ${ep.name}`;
+    state.currentTitle = `${vod.name}  ${ep.name}`;
 
     els.theaterSection.classList.add("active");
     els.theaterGrid.classList.add("has-sidebar");
@@ -648,7 +735,7 @@ function playVodEpisode(epIdx) {
     els.hlsToolbar.classList.add("active");
     els.lineBar.classList.remove("active");
 
-    els.engineBadge.textContent = "原生高清";
+    els.engineBadge.textContent = "直连播放";
     els.engineBadge.classList.remove("iframe");
     els.playerNowTitle.textContent = state.currentTitle;
     els.favBtn.style.display = "inline-flex";
@@ -657,9 +744,8 @@ function playVodEpisode(epIdx) {
     els.nextLineBtn.classList.add("hidden");
     els.prevEpBtn.classList.toggle("hidden", epIdx <= 0);
     els.nextEpBtn.classList.toggle("hidden", epIdx >= eps.length - 1);
-    els.statusText.textContent = `正在播放：${vod.name}（${ep.name}）`;
+    els.statusText.textContent = `正在播放 ${vod.name}（${ep.name}）`;
 
-    // 自动切换到当前集所在的选集分组
     const posInOrder = state.epDescending ? (eps.length - 1 - epIdx) : epIdx;
     state.epRangeIndex = Math.floor(posInOrder / EP_PAGE_SIZE);
 
@@ -669,11 +755,11 @@ function playVodEpisode(epIdx) {
 
     const progressKey = `vod:${vod.id}:s${state.sourceIndex}:e${epIdx}`;
     if (isM3u8Url(ep.url)) {
-        player.playHls(ep.url, progressKey, `正在加载 ${ep.name}...`);
+        player.playHls(ep.url, progressKey, `正在加载 ${ep.name}`);
     } else {
         els.engineBadge.textContent = "在线播放";
         els.engineBadge.classList.add("iframe");
-        player.playIframe(ep.url, `正在加载 ${ep.name}...`);
+        player.playIframe(ep.url, `正在加载 ${ep.name}`);
     }
 
     const saved = getProgress(progressKey);
@@ -694,21 +780,21 @@ function updateFavBtnUI() {
     if (!state.currentVod) return;
     const faved = isFavorite(state.currentVod.id);
     els.favBtn.classList.toggle("fav-active", faved);
-    els.favBtn.textContent = faved ? "❤️ 已追剧" : "🤍 追剧";
+    els.favBtn.textContent = faved ? "已在片单" : "加入片单";
 }
 
 /* ========== 外部链接 & M3U8 直链播放 ========== */
 async function playExternalUrl(rawUrl, explicitTitle = "", skipResolve = false) {
-    let url = rawUrl;
-    let title = explicitTitle || "";
+    const url = rawUrl;
+    const title = explicitTitle || "";
 
-    // M3U8 直链直接走原生 HLS 引擎！
     if (isM3u8Url(url)) {
         state.playType = "m3u8";
         state.currentVod = null;
         state.currentUrl = url;
         state.currentRawM3u8 = url;
         state.currentTitle = title || "M3U8 直链视频";
+        updateSpotlightVisibility();
 
         els.theaterSection.classList.add("active");
         els.theaterGrid.classList.remove("has-sidebar");
@@ -717,32 +803,32 @@ async function playExternalUrl(rawUrl, explicitTitle = "", skipResolve = false) 
         els.lineBar.classList.remove("active");
         els.favBtn.style.display = "none";
 
-        els.engineBadge.textContent = "原生 HLS";
+        els.engineBadge.textContent = "直连播放";
         els.engineBadge.classList.remove("iframe");
         els.playerNowTitle.textContent = state.currentTitle;
-        els.statusText.textContent = `正在播放 M3U8 直链：${formatReadableUrl(url)}`;
+        els.statusText.textContent = `正在播放 ${formatReadableUrl(url)}`;
         els.findVodBtn.classList.add("hidden");
         els.prevEpBtn.classList.add("hidden");
         els.nextEpBtn.classList.add("hidden");
         els.nextLineBtn.classList.add("hidden");
 
-        player.playHls(url, `m3u8:${url}`, "正在加载 M3U8 视频流...");
+        player.playHls(url, `m3u8:${url}`, "正在加载视频流");
         upsertHistory({
             key: `url:${url}`,
             type: "url",
             url,
             title: state.currentTitle,
-            parserName: "原生 HLS"
+            parserName: "直连播放"
         });
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
     }
 
-    // 外部视频网页链接：走 7 条解析线路 + 后台边缘还原短链与抓取真实片名
     state.playType = "url";
     state.currentVod = null;
     state.currentUrl = url;
     state.currentTitle = title;
+    updateSpotlightVisibility();
 
     els.theaterSection.classList.add("active");
     els.theaterGrid.classList.remove("has-sidebar");
@@ -758,7 +844,7 @@ async function playExternalUrl(rawUrl, explicitTitle = "", skipResolve = false) 
     els.engineBadge.textContent = parser.name;
     els.engineBadge.classList.add("iframe");
     els.playerNowTitle.textContent = displayTitle;
-    els.statusText.textContent = `正在使用 ${parser.name} 解析播放`;
+    els.statusText.textContent = `正在使用 ${parser.name} 播放`;
 
     els.prevEpBtn.classList.add("hidden");
     els.nextEpBtn.classList.add("hidden");
@@ -766,7 +852,7 @@ async function playExternalUrl(rawUrl, explicitTitle = "", skipResolve = false) 
     els.findVodBtn.classList.toggle("hidden", !title || !state.edgeAvailable);
 
     const parseUrl = buildParseUrl(parser, url);
-    player.playIframe(parseUrl, `正在使用 ${parser.name} 解析画面...`);
+    player.playIframe(parseUrl, `正在使用 ${parser.name} 加载画面`);
 
     upsertHistory({
         key: `url:${url}`,
@@ -777,7 +863,6 @@ async function playExternalUrl(rawUrl, explicitTitle = "", skipResolve = false) 
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
 
-    // 异步通过 Cloudflare Pages Function 还原短链（如 b23.tv）并抓取页面真实片名
     if (!skipResolve && state.edgeAvailable) {
         try {
             const res = await resolveExternalUrl(url);
@@ -789,7 +874,7 @@ async function playExternalUrl(rawUrl, explicitTitle = "", skipResolve = false) 
 
             if (detectedTitle) {
                 state.currentTitle = detectedTitle;
-                els.playerNowTitle.textContent = info.episode > 0 ? `${detectedTitle} · 第${info.episode}集` : detectedTitle;
+                els.playerNowTitle.textContent = info.episode > 0 ? `${detectedTitle}  第${info.episode}集` : detectedTitle;
                 els.findVodBtn.classList.remove("hidden");
                 upsertHistory({
                     key: `url:${resolvedChanged ? info.resolvedUrl : url}`,
@@ -804,19 +889,19 @@ async function playExternalUrl(rawUrl, explicitTitle = "", skipResolve = false) 
                 state.currentUrl = info.resolvedUrl;
                 els.omniInput.value = info.resolvedUrl;
                 updateOmniUI();
-                player.playIframe(buildParseUrl(parser, info.resolvedUrl), `短链已还原，正在加载 ${parser.name}...`);
-                showToast("已自动还原短链为真实视频地址");
+                player.playIframe(buildParseUrl(parser, info.resolvedUrl), `已还原短链，正在加载 ${parser.name}`);
+                showToast("已还原短链地址");
             }
         } catch (_) {}
     }
 }
 
-/* ========== 我的追剧与历史视图 ========== */
+/* ========== 我的片单与观看历史 ========== */
 function renderLibrary() {
     const favs = getFavorites();
     els.favoritesGrid.innerHTML = "";
     if (!favs.length) {
-        els.favoritesGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">还没有追剧收藏，播放影片时点右上角「🤍 追剧」即可加入</div>`;
+        els.favoritesGrid.innerHTML = `<div class="empty-box" style="grid-column: 1 / -1;">片单还没有影片。在任意影片播放页点击「加入片单」，即可在这里快速回看。</div>`;
     } else {
         favs.forEach(item => els.favoritesGrid.appendChild(createPosterCard(item)));
     }
@@ -824,7 +909,7 @@ function renderLibrary() {
     const hist = getHistory();
     els.historyList.innerHTML = "";
     if (!hist.length) {
-        els.historyList.innerHTML = `<div class="empty-box">暂无观看历史记录</div>`;
+        els.historyList.innerHTML = `<div class="empty-box">暂无观看记录。开始播放后会自动保存观看进度。</div>`;
         return;
     }
 
@@ -845,11 +930,11 @@ function renderLibrary() {
         metaEl.className = "history-meta";
 
         if (item.type === "vod") {
-            badge.style.background = "#0284c7";
-            badge.textContent = "站内高清";
+            badge.style.background = "#9A7437";
+            badge.textContent = "站内片源";
             titleEl.textContent = item.title || "站内影片";
-            const progText = item.progress > 5 ? ` · 看到 ${formatTime(item.progress)}` : "";
-            metaEl.textContent = `${item.epName || "第1集"}${progText} · ${item.time || ""}`;
+            const progText = item.progress > 5 ? `  看到 ${formatTime(item.progress)}` : "";
+            metaEl.textContent = `${item.epName || "第1集"}${progText}  ${item.time || ""}`;
 
             body.appendChild(titleEl);
             body.appendChild(metaEl);
@@ -867,11 +952,11 @@ function renderLibrary() {
 
             row.addEventListener("click", () => openVod(item.vodId, item.epIndex));
         } else {
-            const site = detectSiteInfo(item.url) || { name: "外链", color: "#475569" };
+            const site = detectSiteInfo(item.url) || { name: "外部链接", color: "#475569" };
             badge.style.background = site.color;
             badge.textContent = site.name;
             titleEl.textContent = item.title || formatReadableUrl(item.url);
-            metaEl.textContent = `${item.parserName || "解析播放"} · ${item.time || ""}`;
+            metaEl.textContent = `${item.parserName || "线路播放"}  ${item.time || ""}`;
 
             body.appendChild(titleEl);
             body.appendChild(metaEl);
@@ -901,20 +986,20 @@ function renderLibrary() {
     });
 }
 
-/* ========== 全能输入框交互 ========== */
+/* ========== 输入栏交互 ========== */
 function updateOmniUI() {
     const val = els.omniInput.value;
     els.clearOmniBtn.classList.toggle("visible", val.length > 0);
     const { url } = parseShareInput(val);
     if (url) {
-        const info = detectSiteInfo(url) || { name: "链接", color: "#6366f1" };
+        const info = detectSiteInfo(url) || { name: "链接", color: "#76726A" };
         els.omniBadge.textContent = info.name;
         els.omniBadge.style.background = info.color;
         els.omniBadge.classList.add("visible");
-        els.omniSubmitBtn.textContent = "▶ 播放";
+        els.omniSubmitBtn.textContent = "播放";
     } else {
         els.omniBadge.classList.remove("visible");
-        els.omniSubmitBtn.textContent = "🔍 搜索";
+        els.omniSubmitBtn.textContent = "搜索";
     }
 }
 
@@ -942,7 +1027,7 @@ async function handlePasteClick() {
     try {
         const text = await navigator.clipboard.readText();
         if (!text.trim()) {
-            showToast("剪贴板里还没有内容");
+            showToast("剪贴板为空");
             els.omniInput.focus();
             return;
         }
@@ -966,8 +1051,8 @@ async function handlePasteClick() {
 function setCinemaMode(enabled) {
     document.body.classList.toggle("cinema-mode", enabled);
     els.cinemaBtn.classList.toggle("active", enabled);
-    els.cinemaBtn.textContent = enabled ? "☀️ 开灯" : "🌙 关灯";
-    showToast(enabled ? (isMobile ? "已开启关灯模式" : "已开启关灯模式，按 Esc 可退出") : "已恢复正常亮度");
+    els.cinemaBtnText.textContent = enabled ? "开灯" : "关灯";
+    showToast(enabled ? (isMobile ? "已关灯" : "已关灯，按 Esc 可开灯") : "已开灯");
 }
 
 /* ========== 事件绑定 ========== */
@@ -990,6 +1075,26 @@ els.cinemaBtn.addEventListener("click", () => {
     setCinemaMode(!document.body.classList.contains("cinema-mode"));
 });
 
+els.spotlightPlayBtn.addEventListener("click", () => {
+    const item = state.spotlightPool[state.spotlightIndex % state.spotlightPool.length];
+    if (item) openVod(item.id);
+});
+
+els.spotlightFavBtn.addEventListener("click", () => {
+    const item = state.spotlightPool[state.spotlightIndex % state.spotlightPool.length];
+    if (!item) return;
+    const added = toggleFavorite(item);
+    els.spotlightFavBtn.textContent = added ? "已在片单" : "加入片单";
+    showToast(added ? `已加入片单：${item.name}` : "已移出片单");
+    if (state.view === "library") renderLibrary();
+});
+
+els.spotlightNextBtn.addEventListener("click", () => {
+    if (state.spotlightPool.length <= 1) return;
+    state.spotlightIndex = (state.spotlightIndex + 1) % state.spotlightPool.length;
+    renderSpotlightItem();
+});
+
 els.omniInput.addEventListener("input", () => {
     state.pendingShareTitle = "";
     updateOmniUI();
@@ -1002,7 +1107,7 @@ els.omniInput.addEventListener("paste", () => {
         if (url && url !== raw.trim()) {
             els.omniInput.value = url;
             state.pendingShareTitle = title;
-            showToast(title ? `已提取「${title}」链接` : "已自动提取视频链接");
+            showToast(title ? `已提取「${title}」链接` : "已提取视频链接");
         }
         updateOmniUI();
     }, 0);
@@ -1045,6 +1150,7 @@ els.closeTheaterBtn.addEventListener("click", () => {
     player.stop();
     els.theaterSection.classList.remove("active");
     state.playType = "none";
+    updateSpotlightVisibility();
     if (document.body.classList.contains("cinema-mode")) {
         setCinemaMode(false);
     }
@@ -1054,7 +1160,7 @@ els.favBtn.addEventListener("click", () => {
     if (!state.currentVod) return;
     const added = toggleFavorite(state.currentVod);
     updateFavBtnUI();
-    showToast(added ? `已加入追剧：${state.currentVod.name}` : "已取消追剧收藏");
+    showToast(added ? `已加入片单：${state.currentVod.name}` : "已移出片单");
     if (state.view === "library") renderLibrary();
 });
 
@@ -1063,28 +1169,28 @@ els.autoNextBtn.addEventListener("click", () => {
     player.setAutoNext(nextVal);
     updatePrefs({ autoNext: nextVal });
     renderAutoNextBtn();
-    showToast(nextVal ? "已开启自动连播下一集" : "已关闭自动连播");
+    showToast(nextVal ? "已开启自动连播" : "已关闭自动连播");
 });
 
 els.pipBtn.addEventListener("click", async () => {
     const ok = await player.togglePiP();
-    if (!ok) showToast("当前浏览器或播放模式不支持画中画");
+    if (!ok) showToast("当前浏览器不支持画中画");
 });
 
 els.fallbackEngineBtn.addEventListener("click", () => {
     if (player.engine === "hls" && state.currentRawM3u8) {
-        els.engineBadge.textContent = "备用引擎";
+        els.engineBadge.textContent = "备用播放器";
         els.engineBadge.classList.add("iframe");
         player.switchHlsToIframeFallback();
         showToast("已切换至备用播放器");
     } else if (state.currentRawM3u8 && isM3u8Url(state.currentRawM3u8)) {
-        els.engineBadge.textContent = "原生高清";
+        els.engineBadge.textContent = "直连播放";
         els.engineBadge.classList.remove("iframe");
         const key = state.playType === "vod" && state.currentVod
             ? `vod:${state.currentVod.id}:s${state.sourceIndex}:e${state.episodeIndex}`
             : `m3u8:${state.currentRawM3u8}`;
-        player.playHls(state.currentRawM3u8, key, "正在切回原生高清播放器...");
-        showToast("已切回原生高清播放器");
+        player.playHls(state.currentRawM3u8, key, "正在切回直连播放器");
+        showToast("已切回直连播放器");
     }
 });
 
@@ -1150,7 +1256,7 @@ els.newWinBtn.addEventListener("click", () => {
 els.clearHistoryBtn.addEventListener("click", () => {
     clearHistory();
     renderLibrary();
-    showToast("已清空观看历史");
+    showToast("已清空观看记录");
 });
 
 document.addEventListener("keydown", e => {

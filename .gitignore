@@ -1,7 +1,16 @@
+# 本地参考与调试脚本（不提交至仓库，避免被 Cloudflare Pages 公开暴露）
 jb.txt
+dev-server.js
+
+# 依赖与构建缓存
 node_modules/
-.DS_Store
-Thumbs.db
 .wrangler/
 .dev.vars
 *.log
+
+# IDE 与操作系统临时文件
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.tmp

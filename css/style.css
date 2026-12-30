@@ -1,3 +1,7 @@
+/*
+ * 星影院 · Film Projection Room Design System
+ * Palette: #0A0A0C (canvas) / #141418 (surface) / #1E1E24 (elevated) / #F3EFE6 (ink) / #E8B86D (amber)
+ */
 * {
     margin: 0;
     padding: 0;
@@ -7,6 +11,7 @@
 
 button, a, input, select {
     touch-action: manipulation;
+    font-family: inherit;
 }
 
 input[type="search"]::-webkit-search-cancel-button {
@@ -15,26 +20,26 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 
 :root {
-    --bg-page: #090d16;
-    --bg-surface: #111827;
-    --bg-elevated: #1a2438;
-    --bg-hover: #24324d;
-    --border-subtle: rgba(148, 163, 184, 0.14);
-    --border-strong: rgba(148, 163, 184, 0.28);
-    --text-primary: #f1f5f9;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
-    --brand: #6366f1;
-    --brand-light: #818cf8;
-    --accent: #0ea5e9;
-    --accent-light: #38bdf8;
-    --success: #22c55e;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --pink: #ec4899;
-    --radius-lg: 16px;
-    --radius-md: 12px;
-    --radius-sm: 8px;
+    --canvas: #0A0A0C;
+    --surface: #141418;
+    --elevated: #1E1E24;
+    --hover: #282831;
+    --line: rgba(243, 239, 230, 0.08);
+    --line-strong: rgba(243, 239, 230, 0.18);
+    --ink: #F3EFE6;
+    --ink-soft: #B5B0A6;
+    --ink-muted: #76726A;
+    --amber: #E8B86D;
+    --amber-bright: #F2C984;
+    --amber-dim: rgba(232, 184, 109, 0.14);
+    --amber-ink: #141008;
+    --ok: #59C173;
+    --danger: #E06C65;
+    --font-display: "Noto Serif SC", "Songti SC", "STSong", "Source Han Serif SC", Georgia, serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --radius-lg: 12px;
+    --radius-md: 8px;
+    --radius-sm: 6px;
 }
 
 html {
@@ -44,25 +49,28 @@ html {
 }
 
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
-    background:
-        radial-gradient(circle at 20% -5%, rgba(99, 102, 241, 0.16), transparent 40%),
-        radial-gradient(circle at 80% -5%, rgba(14, 165, 233, 0.12), transparent 38%),
-        var(--bg-page);
-    color: var(--text-primary);
+    font-family: var(--font-sans);
+    background: var(--canvas);
+    color: var(--ink);
     min-height: 100vh;
-    line-height: 1.5;
+    line-height: 1.55;
     overflow-x: hidden;
-    transition: background 0.3s ease;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.28s ease;
 }
 
-/* 关灯观影模式 */
+:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+}
+
+/* 暗场关灯模式 */
 body.cinema-mode {
-    background: #03050a;
+    background: #020203;
 }
 
 body.cinema-mode .dimmable {
-    opacity: 0.14;
+    opacity: 0.12;
     transition: opacity 0.28s ease;
 }
 
@@ -73,89 +81,96 @@ body.cinema-mode .dimmable {
 }
 
 body.cinema-mode .app-shell {
-    max-width: 1460px;
+    max-width: 1440px;
 }
 
-/* 顶部吸顶导航栏 */
+/* 顶部极简导航栏 */
 .navbar {
     position: sticky;
     top: 0;
     z-index: 80;
-    background: rgba(9, 13, 22, 0.86);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border-bottom: 1px solid var(--border-subtle);
+    background: rgba(10, 10, 12, 0.86);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
     padding-top: env(safe-area-inset-top);
 }
 
 .navbar-inner {
     max-width: 1280px;
     margin: 0 auto;
-    padding: 10px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+    padding: 10px max(20px, env(safe-area-inset-right)) 10px max(20px, env(safe-area-inset-left));
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 16px;
 }
 
 .brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
+    background: transparent;
+    border: none;
+    color: var(--ink);
     cursor: pointer;
     user-select: none;
     flex-shrink: 0;
+    padding: 2px 0;
 }
 
-.brand-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    background: linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%);
-    display: flex;
+.brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background: var(--amber);
+    color: var(--amber-ink);
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 15px;
-    color: #fff;
-    box-shadow: 0 5px 16px rgba(99, 102, 241, 0.36);
 }
 
 .brand-name {
-    font-size: 1.04rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
     font-weight: 700;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.06em;
 }
 
 .nav-tabs {
     display: inline-flex;
     align-items: center;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: 999px;
-    padding: 3px;
-    gap: 2px;
+    gap: 6px;
 }
 
 .nav-tab {
     border: none;
     background: transparent;
-    color: var(--text-secondary);
-    padding: 7px 15px;
-    border-radius: 999px;
-    font-size: 0.84rem;
-    font-weight: 600;
+    color: var(--ink-muted);
+    padding: 7px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.2s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
+    position: relative;
+    transition: color 0.18s ease, background 0.18s ease;
 }
 
 .nav-tab.active {
-    background: linear-gradient(135deg, var(--brand), var(--accent));
-    color: #fff;
-    box-shadow: 0 3px 12px rgba(14, 165, 233, 0.3);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.nav-tab.active::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 0;
+    height: 2px;
+    background: var(--amber);
+    border-radius: 2px;
 }
 
 .nav-right {
@@ -167,26 +182,26 @@ body.cinema-mode .app-shell {
 .cinema-btn {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 6px;
     padding: 6px 12px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: 999px;
-    color: var(--text-secondary);
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm);
+    color: var(--ink-soft);
     font-size: 0.82rem;
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.2s ease;
+    transition: all 0.18s ease;
     position: relative;
     z-index: 90;
 }
 
 .cinema-btn.active {
-    color: #fef08a;
-    border-color: rgba(251, 191, 36, 0.72);
-    background: rgba(251, 191, 36, 0.18);
-    box-shadow: 0 0 18px rgba(251, 191, 36, 0.24);
+    color: var(--amber-ink);
+    background: var(--amber);
+    border-color: var(--amber);
+    font-weight: 600;
 }
 
 /* 手机端固定底部导航栏（桌面隐藏） */
@@ -197,10 +212,10 @@ body.cinema-mode .app-shell {
     right: 0;
     bottom: 0;
     z-index: 95;
-    background: rgba(11, 16, 28, 0.94);
+    background: rgba(14, 14, 17, 0.95);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border-top: 1px solid var(--border-subtle);
+    border-top: 1px solid var(--line);
     padding: 6px max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     grid-template-columns: repeat(3, 1fr);
     gap: 4px;
@@ -209,69 +224,69 @@ body.cinema-mode .app-shell {
 .mobile-tab {
     border: none;
     background: transparent;
-    color: var(--text-muted);
+    color: var(--ink-muted);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 2px;
+    gap: 3px;
     padding: 5px 4px;
-    border-radius: 10px;
+    border-radius: var(--radius-md);
     cursor: pointer;
-    transition: color 0.18s ease, background 0.18s ease;
-}
-
-.mobile-tab-icon {
-    font-size: 1.15rem;
-    line-height: 1.2;
+    transition: color 0.18s ease;
 }
 
 .mobile-tab-text {
     font-size: 0.7rem;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .mobile-tab.active {
-    color: var(--accent-light);
-    background: rgba(14, 165, 233, 0.12);
+    color: var(--amber);
 }
 
-/* 主容器 */
+/* 主内容壳 */
 .app-shell {
     max-width: 1280px;
     margin: 0 auto;
-    padding: 14px max(14px, env(safe-area-inset-right)) max(48px, calc(28px + env(safe-area-inset-bottom))) max(14px, env(safe-area-inset-left));
+    padding: 18px max(20px, env(safe-area-inset-right)) max(56px, calc(32px + env(safe-area-inset-bottom))) max(20px, env(safe-area-inset-left));
     transition: max-width 0.3s ease;
 }
 
-/* 全能搜片 / 链接栏 */
+/* 检索与链接输入栏 */
 .omni-search-wrap {
-    margin-bottom: 14px;
+    margin-bottom: 20px;
 }
 
 .omni-bar {
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: var(--bg-surface);
-    border: 1.5px solid var(--border-subtle);
-    border-radius: 14px;
-    padding: 5px 7px 5px 12px;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.24);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    padding: 5px 6px 5px 12px;
+    transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .omni-bar:focus-within {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.18), 0 10px 28px rgba(0, 0, 0, 0.28);
+    border-color: var(--amber);
+    background: #17171C;
+}
+
+.omni-icon {
+    color: var(--ink-muted);
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
 }
 
 .omni-badge {
     display: none;
     font-size: 0.7rem;
-    font-weight: 700;
+    font-weight: 600;
     padding: 2px 7px;
-    border-radius: 6px;
+    border-radius: 4px;
     color: #fff;
     flex-shrink: 0;
 }
@@ -286,14 +301,18 @@ body.cinema-mode .app-shell {
     min-width: 0;
     border: none;
     background: transparent;
-    color: var(--text-primary);
-    font-size: 0.94rem;
+    color: var(--ink);
+    font-size: 0.92rem;
     padding: 8px 2px;
     outline: none;
 }
 
+.omni-input:focus-visible {
+    outline: none;
+}
+
 .omni-input::placeholder {
-    color: var(--text-muted);
+    color: var(--ink-muted);
 }
 
 .clear-btn {
@@ -302,15 +321,13 @@ body.cinema-mode .app-shell {
     height: 26px;
     border-radius: 50%;
     border: none;
-    background: rgba(148, 163, 184, 0.18);
-    color: var(--text-secondary);
-    font-size: 15px;
-    line-height: 1;
+    background: rgba(243, 239, 230, 0.1);
+    color: var(--ink-soft);
     cursor: pointer;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: all 0.15s ease;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .clear-btn.visible {
@@ -325,40 +342,53 @@ body.cinema-mode .app-shell {
 }
 
 .btn-ghost {
-    height: 38px;
-    padding: 0 12px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: 10px;
-    color: var(--text-primary);
+    height: 36px;
+    padding: 0 13px;
+    background: var(--elevated);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
     font-size: 0.84rem;
     font-weight: 500;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 6px;
     white-space: nowrap;
-    transition: all 0.18s ease;
+    transition: background 0.16s ease, border-color 0.16s ease;
 }
 
 .btn-primary {
-    height: 38px;
+    height: 36px;
     padding: 0 16px;
     border: none;
-    border-radius: 10px;
-    background: linear-gradient(135deg, var(--brand) 0%, var(--accent) 100%);
-    color: #fff;
-    font-size: 0.86rem;
+    border-radius: var(--radius-sm);
+    background: var(--amber);
+    color: var(--amber-ink);
+    font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: 6px;
     white-space: nowrap;
-    box-shadow: 0 4px 16px rgba(14, 165, 233, 0.28);
-    transition: transform 0.15s ease, filter 0.2s ease;
+    transition: background 0.16s ease, transform 0.12s ease;
+}
+
+.btn-quiet {
+    height: 36px;
+    padding: 0 12px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.16s ease;
 }
 
 .btn-primary:active,
@@ -367,14 +397,15 @@ body.cinema-mode .app-shell {
 .ep-btn:active,
 .line-pill:active,
 .channel-chip:active {
-    transform: scale(0.96);
+    transform: scale(0.97);
 }
 
 .hot-tags-row {
     display: flex;
     align-items: center;
-    gap: 7px;
-    margin-top: 9px;
+    gap: 14px;
+    margin-top: 8px;
+    padding: 0 2px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
@@ -385,64 +416,178 @@ body.cinema-mode .app-shell {
 }
 
 .hot-tags-label {
-    font-size: 0.74rem;
-    color: var(--text-muted);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
     white-space: nowrap;
     flex-shrink: 0;
 }
 
 .hot-tag {
-    border: 1px solid var(--border-subtle);
-    background: rgba(255, 255, 255, 0.03);
-    color: var(--text-secondary);
-    font-size: 0.75rem;
-    padding: 4px 10px;
-    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+    padding: 2px 0;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
-    transition: all 0.18s ease;
+    transition: color 0.15s ease;
 }
 
-/* 离线/静态降级提示横幅 */
+/* 非边缘环境提示 */
 .edge-notice {
     display: none;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 12px;
     padding: 10px 14px;
-    margin-bottom: 14px;
-    border-radius: 12px;
-    background: rgba(245, 158, 11, 0.12);
-    border: 1px solid rgba(245, 158, 11, 0.35);
-    color: #fde68a;
-    font-size: 0.8rem;
+    margin-bottom: 18px;
+    border-radius: var(--radius-md);
+    background: var(--amber-dim);
+    border: 1px solid rgba(232, 184, 109, 0.3);
+    color: var(--ink);
+    font-size: 0.82rem;
 }
 
 .edge-notice.visible {
     display: flex;
 }
 
-/* ========== 沉浸式影院播放舞台 ========== */
+/* ========== 首屏焦点银幕（Spotlight Hero） ========== */
+.spotlight {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) 210px;
+    gap: 28px;
+    align-items: end;
+    min-height: 290px;
+    padding: 28px 32px;
+    margin-bottom: 26px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    overflow: hidden;
+}
+
+.spotlight-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.spotlight-backdrop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 22%;
+    filter: blur(26px) saturate(1.1) brightness(0.42);
+    transform: scale(1.12);
+}
+
+.spotlight-backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(90deg, rgba(10, 10, 12, 0.94) 0%, rgba(10, 10, 12, 0.72) 55%, rgba(10, 10, 12, 0.45) 100%),
+        linear-gradient(0deg, rgba(10, 10, 12, 0.86) 0%, transparent 55%);
+}
+
+.spotlight-content {
+    position: relative;
+    z-index: 2;
+    max-width: 58ch;
+}
+
+.spotlight-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: var(--amber);
+    margin-bottom: 10px;
+    font-weight: 500;
+}
+
+.spotlight-meta span {
+    color: var(--ink-soft);
+    font-weight: 400;
+}
+
+.spotlight-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 3vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    margin-bottom: 12px;
+}
+
+.spotlight-desc {
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+    margin-bottom: 20px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.spotlight-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.spotlight-play {
+    height: 40px;
+    padding: 0 22px;
+}
+
+.spotlight-poster-wrap {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    border: 1px solid rgba(243, 239, 230, 0.16);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    background: var(--elevated);
+}
+
+.spotlight-poster-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* ========== 沉浸式银幕放映舞台 ========== */
 .theater-section {
     display: none;
-    margin-bottom: 20px;
-    animation: fadeSlideIn 0.22s ease;
+    margin-bottom: 28px;
 }
 
 .theater-section.active {
     display: block;
+    animation: curtainReveal 0.24s ease;
 }
 
-@keyframes fadeSlideIn {
-    from { opacity: 0; transform: translateY(-6px); }
+@keyframes curtainReveal {
+    from { opacity: 0; transform: translateY(-4px); }
     to { opacity: 1; transform: translateY(0); }
 }
 
 .theater-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 14px;
+    gap: 16px;
     align-items: start;
 }
 
@@ -451,50 +596,46 @@ body.cinema-mode .app-shell {
 }
 
 .player-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     overflow: hidden;
-    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
 }
 
 .player-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
     padding: 10px 14px;
-    background: rgba(17, 24, 39, 0.94);
-    border-bottom: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--line);
 }
 
 .player-title-wrap {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
     min-width: 0;
     flex: 1;
 }
 
 .engine-badge {
-    font-size: 0.68rem;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 6px;
-    background: rgba(14, 165, 233, 0.22);
-    color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.4);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: var(--amber-dim);
+    color: var(--amber);
     flex-shrink: 0;
 }
 
 .engine-badge.iframe {
-    background: rgba(139, 92, 246, 0.22);
-    color: #ddd6fe;
-    border-color: rgba(167, 139, 250, 0.45);
+    background: rgba(243, 239, 230, 0.08);
+    color: var(--ink-soft);
 }
 
 .player-now-title {
-    font-size: 0.92rem;
+    font-size: 0.94rem;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
@@ -509,25 +650,25 @@ body.cinema-mode .app-shell {
 }
 
 .mini-btn {
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
+    border: 1px solid var(--line-strong);
+    background: transparent;
+    color: var(--ink-soft);
     font-size: 0.78rem;
     font-weight: 500;
     padding: 5px 10px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    transition: all 0.18s ease;
+    transition: all 0.16s ease;
 }
 
 .mini-btn.fav-active {
-    color: #f9a8d4;
-    border-color: rgba(236, 72, 153, 0.55);
-    background: rgba(236, 72, 153, 0.16);
+    color: var(--amber);
+    border-color: rgba(232, 184, 109, 0.55);
+    background: var(--amber-dim);
 }
 
 .player-viewport {
@@ -553,14 +694,13 @@ body.cinema-mode .app-shell {
     position: absolute;
     inset: 0;
     z-index: 12;
-    background: rgba(5, 8, 15, 0.78);
-    backdrop-filter: blur(4px);
+    background: rgba(6, 6, 8, 0.82);
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 10px;
-    color: #bae6fd;
-    font-size: 0.86rem;
+    color: var(--ink-soft);
+    font-size: 0.85rem;
 }
 
 .player-loading.active {
@@ -568,10 +708,10 @@ body.cinema-mode .app-shell {
 }
 
 .spinner {
-    width: 36px;
-    height: 36px;
-    border: 3.5px solid rgba(255, 255, 255, 0.16);
-    border-top-color: var(--accent-light);
+    width: 32px;
+    height: 32px;
+    border: 2.5px solid rgba(243, 239, 230, 0.14);
+    border-top-color: var(--amber);
     border-radius: 50%;
     animation: spin 0.85s linear infinite;
 }
@@ -580,22 +720,20 @@ body.cinema-mode .app-shell {
     to { transform: rotate(360deg); }
 }
 
-/* 断点续播悬浮提示条 */
 .resume-banner {
     display: none;
     position: absolute;
     left: 12px;
-    bottom: 54px;
+    bottom: 56px;
     z-index: 15;
     padding: 6px 12px;
-    border-radius: 999px;
-    background: rgba(9, 13, 22, 0.9);
-    border: 1px solid rgba(56, 189, 248, 0.45);
-    color: #e0f2fe;
-    font-size: 0.76rem;
+    border-radius: var(--radius-sm);
+    background: rgba(14, 14, 18, 0.92);
+    border: 1px solid rgba(232, 184, 109, 0.45);
+    color: var(--ink);
+    font-size: 0.78rem;
     align-items: center;
-    gap: 8px;
-    backdrop-filter: blur(8px);
+    gap: 10px;
 }
 
 .resume-banner.visible {
@@ -604,18 +742,18 @@ body.cinema-mode .app-shell {
 
 .resume-banner button {
     border: none;
-    background: rgba(56, 189, 248, 0.25);
-    color: #fff;
+    background: var(--amber);
+    color: var(--amber-ink);
     padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 0.72rem;
+    border-radius: 4px;
+    font-size: 0.74rem;
+    font-weight: 600;
     cursor: pointer;
 }
 
-/* 播放器底部底座 */
 .player-dock {
     padding: 12px 14px;
-    border-top: 1px solid var(--border-subtle);
+    border-top: 1px solid var(--line);
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -636,28 +774,28 @@ body.cinema-mode .app-shell {
 .speed-group {
     display: inline-flex;
     align-items: center;
-    gap: 3px;
-    background: var(--bg-elevated);
+    gap: 2px;
+    background: var(--canvas);
     padding: 3px;
-    border-radius: 9px;
-    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
 }
 
 .speed-btn {
     border: none;
     background: transparent;
-    color: var(--text-secondary);
+    color: var(--ink-muted);
     font-size: 0.76rem;
     font-weight: 600;
     padding: 5px 9px;
-    border-radius: 6px;
+    border-radius: 4px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.14s ease;
 }
 
 .speed-btn.active {
-    background: var(--accent);
-    color: #fff;
+    background: var(--amber);
+    color: var(--amber-ink);
 }
 
 .line-bar {
@@ -680,13 +818,13 @@ body.cinema-mode .app-shell {
 .line-bar-label {
     font-size: 0.78rem;
     font-weight: 600;
-    color: var(--text-secondary);
+    color: var(--ink-soft);
 }
 
 .line-swipe-hint {
     display: none;
     font-size: 0.72rem;
-    color: var(--text-muted);
+    color: var(--ink-muted);
 }
 
 .line-pills {
@@ -701,31 +839,36 @@ body.cinema-mode .app-shell {
     align-items: center;
     gap: 5px;
     padding: 6px 12px;
-    border-radius: 8px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    background: var(--elevated);
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
     font-size: 0.8rem;
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
-    transition: all 0.18s ease;
+    transition: all 0.16s ease;
 }
 
 .line-pill.active {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.34), rgba(14, 165, 233, 0.34));
-    border-color: var(--accent-light);
-    color: #fff;
+    background: var(--amber);
+    border-color: var(--amber);
+    color: var(--amber-ink);
+    font-weight: 600;
 }
 
 .pill-tag {
-    font-size: 0.65rem;
+    font-size: 0.66rem;
     padding: 1px 5px;
-    border-radius: 4px;
-    font-weight: 700;
-    background: rgba(139, 92, 246, 0.35);
-    color: #e9d5ff;
+    border-radius: 3px;
+    font-weight: 600;
+    background: rgba(20, 16, 8, 0.16);
+}
+
+.line-pill:not(.active) .pill-tag {
+    background: var(--amber-dim);
+    color: var(--amber);
 }
 
 .dock-footer {
@@ -735,7 +878,7 @@ body.cinema-mode .app-shell {
     gap: 10px;
     flex-wrap: wrap;
     padding-top: 8px;
-    border-top: 1px solid var(--border-subtle);
+    border-top: 1px solid var(--line);
 }
 
 .status-wrap {
@@ -747,17 +890,16 @@ body.cinema-mode .app-shell {
 }
 
 .status-dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
-    background: var(--success);
-    box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+    background: var(--ok);
     flex-shrink: 0;
 }
 
 .status-text {
     font-size: 0.8rem;
-    color: var(--text-secondary);
+    color: var(--ink-soft);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -776,35 +918,35 @@ body.cinema-mode .app-shell {
     justify-content: center;
     gap: 4px;
     padding: 6px 11px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: 8px;
-    color: var(--text-primary);
+    background: var(--elevated);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
     font-size: 0.79rem;
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.18s ease;
+    transition: all 0.16s ease;
 }
 
 .ctrl-btn.accent {
-    border-color: rgba(56, 189, 248, 0.45);
-    color: #bae6fd;
+    border-color: rgba(232, 184, 109, 0.48);
+    color: var(--amber);
 }
 
 .ctrl-btn.hidden {
     display: none;
 }
 
-/* 选集与影片信息侧栏 */
+/* 选集与详情侧栏 */
 .episode-panel {
     display: none;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    padding: 14px;
+    padding: 15px;
     flex-direction: column;
-    gap: 11px;
+    gap: 12px;
     max-height: 640px;
 }
 
@@ -814,16 +956,16 @@ body.cinema-mode .app-shell {
 
 .vod-meta-head {
     display: flex;
-    gap: 11px;
+    gap: 12px;
     align-items: flex-start;
 }
 
 .vod-mini-poster {
-    width: 62px;
+    width: 60px;
     height: 86px;
-    border-radius: 8px;
+    border-radius: var(--radius-sm);
     object-fit: cover;
-    background: var(--bg-elevated);
+    background: var(--elevated);
     flex-shrink: 0;
 }
 
@@ -833,22 +975,23 @@ body.cinema-mode .app-shell {
 }
 
 .vod-meta-title {
-    font-size: 0.96rem;
+    font-family: var(--font-display);
+    font-size: 1.02rem;
     font-weight: 700;
     line-height: 1.35;
     margin-bottom: 4px;
 }
 
 .vod-meta-tags {
-    font-size: 0.75rem;
-    color: var(--text-secondary);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
     line-height: 1.5;
 }
 
 .vod-blurb {
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-    line-height: 1.55;
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -871,13 +1014,7 @@ body.cinema-mode .app-shell {
 .ep-title {
     font-size: 0.84rem;
     font-weight: 600;
-    color: var(--text-primary);
-}
-
-.ep-tools {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    color: var(--ink);
 }
 
 .ep-source-tabs,
@@ -900,22 +1037,23 @@ body.cinema-mode .app-shell {
 }
 
 .ep-range-btn {
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
+    border: 1px solid var(--line);
+    background: var(--elevated);
+    color: var(--ink-soft);
     font-size: 0.74rem;
-    font-weight: 600;
+    font-weight: 500;
     padding: 4px 10px;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
 }
 
 .ep-range-btn.active {
-    background: rgba(14, 165, 233, 0.22);
-    border-color: var(--accent-light);
-    color: #e0f2fe;
+    background: var(--amber-dim);
+    border-color: rgba(232, 184, 109, 0.55);
+    color: var(--amber);
+    font-weight: 600;
 }
 
 .ep-grid {
@@ -924,7 +1062,7 @@ body.cinema-mode .app-shell {
     gap: 7px;
     overflow-y: auto;
     padding-right: 2px;
-    max-height: 320px;
+    max-height: 310px;
 }
 
 .ep-grid::-webkit-scrollbar {
@@ -932,16 +1070,16 @@ body.cinema-mode .app-shell {
 }
 
 .ep-grid::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.3);
+    background: rgba(243, 239, 230, 0.18);
     border-radius: 4px;
 }
 
 .ep-btn {
     padding: 8px 6px;
-    border-radius: 8px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-elevated);
-    color: var(--text-secondary);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--elevated);
+    color: var(--ink-soft);
     font-size: 0.78rem;
     font-weight: 500;
     cursor: pointer;
@@ -949,18 +1087,17 @@ body.cinema-mode .app-shell {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    transition: all 0.16s ease;
+    transition: all 0.14s ease;
 }
 
 .ep-btn.active {
-    background: linear-gradient(135deg, var(--brand), var(--accent));
-    border-color: transparent;
-    color: #fff;
+    background: var(--amber);
+    border-color: var(--amber);
+    color: var(--amber-ink);
     font-weight: 600;
-    box-shadow: 0 3px 10px rgba(14, 165, 233, 0.3);
 }
 
-/* ========== 主视图切换 ========== */
+/* ========== 主视图与画廊 ========== */
 .view-pane {
     display: none;
 }
@@ -969,15 +1106,15 @@ body.cinema-mode .app-shell {
     display: block;
 }
 
-/* 频道筛选条 */
 .channel-bar {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 6px;
-    margin-bottom: 12px;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--line);
     scrollbar-width: none;
 }
 
@@ -986,88 +1123,88 @@ body.cinema-mode .app-shell {
 }
 
 .channel-chip {
-    padding: 7px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-surface);
-    color: var(--text-secondary);
-    font-size: 0.82rem;
+    padding: 6px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 0.84rem;
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
     flex-shrink: 0;
-    transition: all 0.18s ease;
+    transition: color 0.16s ease, background 0.16s ease;
 }
 
 .channel-chip.active {
-    background: rgba(14, 165, 233, 0.18);
-    border-color: var(--accent-light);
-    color: #e0f2fe;
+    background: var(--elevated);
+    border-color: var(--line-strong);
+    color: var(--amber);
     font-weight: 600;
 }
 
 .section-header {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.section-heading-group {
+    display: flex;
+    align-items: baseline;
     gap: 10px;
-    margin-bottom: 12px;
+    flex-wrap: wrap;
 }
 
 .section-title {
-    font-size: 0.98rem;
+    font-family: var(--font-display);
+    font-size: 1.16rem;
     font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.section-title::before {
-    content: "";
-    width: 4px;
-    height: 15px;
-    border-radius: 2px;
-    background: linear-gradient(180deg, var(--brand-light), var(--accent-light));
+    color: var(--ink);
+    letter-spacing: 0.01em;
 }
 
 .section-sub {
-    font-size: 0.76rem;
-    color: var(--text-muted);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
 }
 
-/* 电影海报墙网格 */
+/* 电影画廊海报网格（去 SaaS 盒子化，让海报成为主角） */
 .poster-grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 14px;
+    gap: 20px 16px;
 }
 
 .poster-grid.compact-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
+    gap: 14px 12px;
 }
 
 .poster-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-    border-radius: 12px;
-    overflow: hidden;
+    background: transparent;
     cursor: pointer;
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     display: flex;
     flex-direction: column;
+    transition: opacity 0.16s ease, transform 0.16s ease;
 }
 
 .poster-card:active {
-    transform: scale(0.97);
+    transform: scale(0.975);
+    opacity: 0.9;
 }
 
 .poster-thumb {
     position: relative;
     width: 100%;
-    padding-top: 140%;
-    background: linear-gradient(135deg, #162033 0%, #0f172a 100%);
+    padding-top: 144%;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--line);
     overflow: hidden;
+    transition: border-color 0.2s ease;
 }
 
 .poster-thumb img {
@@ -1076,7 +1213,7 @@ body.cinema-mode .app-shell {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.3s ease;
+    transition: transform 0.35s ease;
 }
 
 .poster-fallback {
@@ -1085,17 +1222,17 @@ body.cinema-mode .app-shell {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 12px;
+    padding: 14px;
     text-align: center;
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    font-weight: 600;
+    color: var(--ink-muted);
+    font-family: var(--font-display);
+    font-size: 0.88rem;
 }
 
 .poster-play-mask {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle, rgba(9, 13, 22, 0.2), rgba(9, 13, 22, 0.65));
+    background: rgba(10, 10, 12, 0.44);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1105,63 +1242,62 @@ body.cinema-mode .app-shell {
 }
 
 .poster-play-circle {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
     border-radius: 50%;
-    background: rgba(14, 165, 233, 0.92);
-    color: #fff;
+    background: var(--amber);
+    color: var(--amber-ink);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
-    box-shadow: 0 6px 20px rgba(14, 165, 233, 0.45);
 }
 
 .poster-tag-top {
     position: absolute;
-    top: 6px;
-    left: 6px;
+    top: 7px;
+    left: 7px;
     padding: 2px 6px;
-    border-radius: 6px;
-    font-size: 0.66rem;
-    font-weight: 700;
-    background: rgba(9, 13, 22, 0.8);
-    color: #fde68a;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    background: rgba(10, 10, 12, 0.8);
+    color: var(--amber);
     backdrop-filter: blur(4px);
 }
 
 .poster-tag-bottom {
     position: absolute;
-    right: 6px;
-    bottom: 6px;
-    max-width: calc(100% - 12px);
-    padding: 2px 6px;
-    border-radius: 6px;
-    font-size: 0.66rem;
-    font-weight: 600;
-    background: rgba(9, 13, 22, 0.84);
-    color: #e0f2fe;
+    right: 7px;
+    bottom: 7px;
+    max-width: calc(100% - 14px);
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    font-weight: 500;
+    background: rgba(10, 10, 12, 0.84);
+    color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .poster-info {
-    padding: 8px 9px 9px;
+    padding: 9px 2px 0;
 }
 
 .poster-title {
-    font-size: 0.84rem;
+    font-size: 0.88rem;
     font-weight: 600;
-    color: var(--text-primary);
+    color: var(--ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    line-height: 1.35;
 }
 
 .poster-sub {
-    font-size: 0.7rem;
-    color: var(--text-muted);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
     margin-top: 2px;
     white-space: nowrap;
     overflow: hidden;
@@ -1170,25 +1306,25 @@ body.cinema-mode .app-shell {
 
 /* 骨架屏 */
 .skeleton-card {
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
 }
 
 .skeleton-poster {
     width: 100%;
-    padding-top: 140%;
-    background: linear-gradient(90deg, #151e30 25%, #1e2a42 50%, #151e30 75%);
+    padding-top: 144%;
+    border-radius: var(--radius-md);
+    background: linear-gradient(90deg, #15151a 25%, #1f1f27 50%, #15151a 75%);
     background-size: 200% 100%;
-    animation: shimmer 1.3s infinite linear;
+    animation: shimmer 1.4s infinite linear;
 }
 
 .skeleton-line {
     height: 12px;
-    margin: 10px;
-    border-radius: 6px;
-    background: #1e2a42;
+    width: 72%;
+    margin-top: 10px;
+    border-radius: 4px;
+    background: #1b1b22;
 }
 
 @keyframes shimmer {
@@ -1198,45 +1334,44 @@ body.cinema-mode .app-shell {
 
 .load-more-wrap {
     text-align: center;
-    margin-top: 18px;
+    margin-top: 26px;
 }
 
 .load-more-btn {
     min-width: 180px;
-    height: 42px;
+    height: 40px;
 }
 
-/* 链接解析视图 */
+/* 链接播放视图 */
 .parse-hero {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    padding: 18px;
-    margin-bottom: 16px;
+    padding: 22px;
 }
 
 .parse-hero-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 16px;
     flex-wrap: wrap;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
 }
 
-.parse-hero h2 {
-    font-size: 1.02rem;
-    margin-bottom: 4px;
+.parse-hero-copy {
+    max-width: 60ch;
 }
 
-.parse-hero p {
-    font-size: 0.8rem;
-    color: var(--text-secondary);
+.parse-hero-copy p {
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    margin-top: 6px;
 }
 
 .parse-quick-paste {
-    height: 42px;
-    padding: 0 18px;
+    height: 40px;
+    padding: 0 20px;
 }
 
 .platform-grid {
@@ -1248,24 +1383,24 @@ body.cinema-mode .app-shell {
 .site-card {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 11px 12px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: 12px;
+    gap: 11px;
+    padding: 12px 13px;
+    background: var(--elevated);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
     text-decoration: none;
     color: inherit;
-    transition: all 0.18s ease;
+    transition: border-color 0.16s ease, background 0.16s ease;
 }
 
 .site-card:active {
-    transform: scale(0.97);
+    transform: scale(0.98);
 }
 
 .site-avatar {
     width: 34px;
     height: 34px;
-    border-radius: 9px;
+    border-radius: var(--radius-sm);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1276,27 +1411,27 @@ body.cinema-mode .app-shell {
 }
 
 .site-name {
-    font-size: 0.86rem;
+    font-size: 0.88rem;
     font-weight: 600;
 }
 
 .site-desc {
-    font-size: 0.72rem;
-    color: var(--text-muted);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
 }
 
-/* 我的追剧与历史视图 */
+/* 我的片单与历史视图 */
 .library-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
 }
 
 .panel-card {
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: var(--radius-lg);
-    padding: 15px;
+    padding: 18px;
 }
 
 .history-list {
@@ -1310,11 +1445,11 @@ body.cinema-mode .app-shell {
     align-items: center;
     gap: 10px;
     padding: 10px 12px;
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: 11px;
+    background: var(--elevated);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
     cursor: pointer;
-    transition: all 0.18s ease;
+    transition: border-color 0.16s ease, background 0.16s ease;
 }
 
 .history-item:active {
@@ -1323,9 +1458,9 @@ body.cinema-mode .app-shell {
 
 .history-badge {
     font-size: 0.68rem;
-    font-weight: 700;
+    font-weight: 600;
     padding: 2px 7px;
-    border-radius: 6px;
+    border-radius: 4px;
     color: #fff;
     flex-shrink: 0;
 }
@@ -1336,7 +1471,7 @@ body.cinema-mode .app-shell {
 }
 
 .history-title {
-    font-size: 0.86rem;
+    font-size: 0.88rem;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
@@ -1344,22 +1479,22 @@ body.cinema-mode .app-shell {
 }
 
 .history-meta {
-    font-size: 0.72rem;
-    color: var(--text-muted);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
     margin-top: 2px;
 }
 
 .progress-track {
     height: 3px;
     border-radius: 999px;
-    background: rgba(148, 163, 184, 0.2);
+    background: rgba(243, 239, 230, 0.12);
     margin-top: 6px;
     overflow: hidden;
 }
 
 .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--brand-light), var(--accent-light));
+    background: var(--amber);
     border-radius: 999px;
 }
 
@@ -1367,44 +1502,45 @@ body.cinema-mode .app-shell {
     width: 28px;
     height: 28px;
     border: none;
-    border-radius: 7px;
+    border-radius: 6px;
     background: transparent;
-    color: var(--text-muted);
+    color: var(--ink-muted);
     font-size: 16px;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: all 0.15s ease;
+    transition: background 0.15s ease, color 0.15s ease;
 }
 
 .empty-box {
-    padding: 30px 14px;
+    padding: 34px 16px;
     text-align: center;
-    color: var(--text-muted);
-    font-size: 0.84rem;
-    border: 1px dashed var(--border-subtle);
-    border-radius: 12px;
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+    line-height: 1.7;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-md);
 }
 
 .text-action-btn {
     border: none;
     background: transparent;
-    color: var(--text-muted);
+    color: var(--ink-muted);
     font-size: 0.78rem;
     cursor: pointer;
     padding: 4px 8px;
-    border-radius: 6px;
+    border-radius: 4px;
 }
 
 footer {
     text-align: center;
-    margin-top: 24px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border-subtle);
-    color: var(--text-muted);
-    font-size: 0.75rem;
+    margin-top: 32px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-muted);
+    font-size: 0.76rem;
 }
 
 /* Toast */
@@ -1414,15 +1550,15 @@ footer {
     left: 50%;
     transform: translateX(-50%) translateY(-80px);
     padding: 9px 18px;
-    background: rgba(15, 23, 42, 0.95);
-    border: 1px solid rgba(56, 189, 248, 0.5);
-    border-radius: 999px;
-    color: #e0f2fe;
-    font-size: 0.83rem;
+    background: rgba(20, 20, 24, 0.96);
+    border: 1px solid rgba(232, 184, 109, 0.45);
+    border-radius: var(--radius-md);
+    color: var(--ink);
+    font-size: 0.84rem;
     font-weight: 500;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
     backdrop-filter: blur(8px);
-    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
     opacity: 0;
     z-index: 1000;
     max-width: 90vw;
@@ -1437,72 +1573,66 @@ footer {
     opacity: 1;
 }
 
-/* 仅在有精细鼠标悬停能力的设备上启用 hover 动效，避免触屏粘滞 */
+/* 仅桌面悬停态，避免触屏粘滞 */
 @media (hover: hover) {
     .nav-tab:hover:not(.active),
     .cinema-btn:hover,
     .mini-btn:hover,
     .channel-chip:hover,
+    .btn-quiet:hover,
     .text-action-btn:hover {
-        color: var(--text-primary);
+        color: var(--ink);
     }
-    .cinema-btn:hover,
+    .cinema-btn:hover:not(.active),
     .mini-btn:hover,
     .btn-ghost:hover,
-    .ctrl-btn:hover {
-        border-color: var(--border-strong);
-        background: var(--bg-hover);
+    .ctrl-btn:hover,
+    .site-card:hover,
+    .history-item:hover {
+        background: var(--hover);
+        border-color: var(--line-strong);
     }
     .btn-primary:hover {
-        transform: translateY(-1px);
-        filter: brightness(1.06);
+        background: var(--amber-bright);
     }
     .clear-btn:hover {
-        background: rgba(148, 163, 184, 0.34);
-        color: #fff;
+        background: rgba(243, 239, 230, 0.2);
+        color: var(--ink);
     }
     .hot-tag:hover {
-        color: var(--accent-light);
-        border-color: rgba(56, 189, 248, 0.45);
-        background: rgba(14, 165, 233, 0.1);
+        color: var(--amber);
     }
-    .speed-btn:hover,
-    .line-pill:hover,
-    .ep-btn:hover {
-        color: #fff;
-        border-color: var(--accent-light);
-        background: var(--bg-hover);
+    .speed-btn:hover:not(.active),
+    .line-pill:hover:not(.active),
+    .ep-btn:hover:not(.active) {
+        color: var(--ink);
+        border-color: rgba(232, 184, 109, 0.5);
     }
-    .ctrl-btn.accent:hover {
-        background: rgba(14, 165, 233, 0.18);
-    }
-    .poster-card:hover {
-        transform: translateY(-4px);
-        border-color: rgba(56, 189, 248, 0.5);
-        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.42);
+    .poster-card:hover .poster-thumb {
+        border-color: rgba(232, 184, 109, 0.55);
     }
     .poster-card:hover .poster-thumb img {
-        transform: scale(1.05);
+        transform: scale(1.04);
     }
     .poster-card:hover .poster-play-mask {
         opacity: 1;
     }
-    .site-card:hover {
-        background: var(--bg-hover);
-        border-color: var(--border-strong);
-        transform: translateY(-2px);
-    }
-    .history-item:hover {
-        background: var(--bg-hover);
-        border-color: var(--accent);
-    }
     .del-btn:hover {
-        background: rgba(239, 68, 68, 0.2);
-        color: #fca5a5;
+        background: rgba(224, 108, 101, 0.16);
+        color: var(--danger);
     }
 }
 
-/* ========== 响应式断点（统一置于末尾，杜绝层叠覆盖） ========== */
+/* 尊重系统减弱动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ========== 响应式断点（统一置于末尾） ========== */
 @media (max-width: 1120px) {
     .poster-grid {
         grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -1532,11 +1662,9 @@ footer {
     }
 }
 
-/* 手机端原生 App 化布局（≤ 767px） */
+/* 手机端原生布局（≤ 767px） */
 @media (max-width: 767px) {
-    .desktop-nav {
-        display: none;
-    }
+    .desktop-nav,
     .desktop-shortcuts {
         display: none;
     }
@@ -1544,27 +1672,25 @@ footer {
         display: grid;
     }
     .navbar-inner {
-        padding-top: 8px;
-        padding-bottom: 8px;
+        padding: 8px max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
     }
     .app-shell {
-        padding: 10px max(12px, env(safe-area-inset-right)) calc(82px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+        padding: 12px max(12px, env(safe-area-inset-right)) calc(82px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
     }
-    /* iOS 防输入聚焦缩放 */
     .omni-input {
         font-size: 16px;
         padding: 7px 2px;
     }
+    .omni-icon {
+        display: none;
+    }
     .clear-btn {
         width: 28px;
         height: 28px;
-        font-size: 16px;
     }
-    /* 手机端全能框保持极简紧凑单行，省出首屏高度 */
     .omni-bar {
         flex-wrap: nowrap;
         padding: 4px 6px 4px 10px;
-        border-radius: 12px;
     }
     .btn-ghost {
         height: 36px;
@@ -1575,32 +1701,60 @@ footer {
     }
     .btn-primary {
         height: 36px;
-        padding: 0 12px;
-        font-size: 0.82rem;
+        padding: 0 13px;
+        font-size: 0.84rem;
+    }
+    /* 手机端焦点银幕紧凑重排 */
+    .spotlight {
+        grid-template-columns: 1fr 104px;
+        gap: 14px;
+        align-items: center;
+        min-height: 186px;
+        padding: 16px;
+        margin-bottom: 18px;
+    }
+    .spotlight-title {
+        font-size: 1.24rem;
+        margin-bottom: 6px;
+    }
+    .spotlight-desc {
+        font-size: 0.78rem;
+        margin-bottom: 12px;
+        -webkit-line-clamp: 2;
+    }
+    .spotlight-play {
+        height: 34px;
+        padding: 0 14px;
+        font-size: 0.8rem;
+    }
+    .spotlight-actions .btn-ghost {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 0.78rem;
+    }
+    .spotlight-actions .btn-quiet {
+        display: none;
     }
     .poster-grid,
     .poster-grid.compact-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 9px;
+        gap: 14px 10px;
     }
     .platform-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
     }
-    .parse-quick-paste {
-        width: 100%;
-    }
+    .parse-quick-paste,
     .load-more-btn {
         width: 100%;
     }
 }
 
 @media (max-width: 640px) {
-    /* 手机端播放器全宽贴边，画面面积最大化 */
     .theater-section {
         margin-left: calc(-1 * max(12px, env(safe-area-inset-left)));
         margin-right: calc(-1 * max(12px, env(safe-area-inset-right)));
-        margin-bottom: 16px;
+        margin-bottom: 18px;
     }
     .player-card {
         border-radius: 0;
@@ -1610,15 +1764,13 @@ footer {
     .episode-panel {
         margin-left: max(12px, env(safe-area-inset-left));
         margin-right: max(12px, env(safe-area-inset-right));
-        border-radius: 14px;
     }
     .player-header {
-        padding: 8px 12px;
+        padding: 9px 12px;
     }
     .player-dock {
         padding: 10px 12px;
     }
-    /* 倍速栏铺满一行均分 5 颗按钮 */
     .hls-toolbar {
         flex-direction: column;
         align-items: stretch;
@@ -1632,9 +1784,7 @@ footer {
     .speed-btn {
         min-height: 34px;
         padding: 5px 4px;
-        font-size: 0.78rem;
     }
-    /* 自适应均分操作按钮（有几个均分几个，永不留孤立残行） */
     .hls-actions,
     .footer-actions {
         width: 100%;
@@ -1686,11 +1836,17 @@ footer {
     }
     .parse-hero,
     .panel-card {
-        padding: 14px 12px;
+        padding: 15px 12px;
     }
 }
 
 @media (max-width: 360px) {
+    .spotlight {
+        grid-template-columns: 1fr;
+    }
+    .spotlight-poster-wrap {
+        display: none;
+    }
     .poster-grid,
     .poster-grid.compact-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1700,7 +1856,6 @@ footer {
     }
 }
 
-/* 手机横屏观影：限制播放器高度 + 隐藏底部导航栏获得更大视口 */
 @media (max-height: 520px) and (orientation: landscape) {
     .mobile-tabbar {
         display: none;
